@@ -1,90 +1,196 @@
-# Data Pipeline - Web Scraping Project
+# 📚 Books Data Pipeline
 
-## Project Description
+A Python-based web scraping project that extracts book information from the **Books to Scrape** website, cleans the data using **Pandas**, and exports the processed dataset to a CSV file.
 
-This project is developed using Python to scrape book information from the public website:
+---
 
-https://books.toscrape.com
+## 🌐 Website
 
-The extracted data is cleaned using pandas and prepared for further processing.
+https://books.toscrape.com/
 
+---
 
+# 🚀 Project Overview
 
-## Features Implemented
+This project demonstrates a simple data pipeline using Python.
 
-The following details are scraped for each book:
+The pipeline performs the following tasks:
+
+- Downloads webpages using Requests
+- Parses HTML using BeautifulSoup
+- Extracts book information from all available categories
+- Cleans and transforms the collected data using Pandas
+- Exports the cleaned dataset as a CSV file
+
+---
+
+# ✨ Features
+
+- Scrapes all available book categories
+- Extracts:
+  - Book Title
+  - Price (GBP)
+  - Rating
+  - Stock Availability
+  - Category
+- Cleans and transforms the extracted data
+- Exports the final dataset to CSV
+
+---
+
+# 📊 Dataset Information
+
+Current dataset contains:
+
+- ✅ 518 Books
+- ✅ 50 Categories
+
+Each record contains:
 
 - Title
-- Price (GBP)
+- Price
 - Rating
-- Stock Availability
+- Stock
+- Category
 
-The scraped data is stored in a pandas DataFrame.
+---
 
+# 🧹 Data Cleaning
 
+The following preprocessing steps are performed:
 
-## Data Cleaning
+- Removed the currency symbol from prices
+- Converted prices from string to float (`price_gbp`)
+- Converted GBP prices to INR (`price_inr`)
+- Converted text ratings into numeric values
+- Converted stock availability into Boolean values
 
-The following cleaning operations are performed:
+### Rating Conversion
 
-- Converted price from string to float (`price_gbp`)
-- Converted price from GBP to INR using the fixed conversion rate:
+| Rating | Numeric |
+|--------|---------|
+| One    | 1       |
+| Two    | 2       |
+| Three  | 3       |
+| Four   | 4       |
+| Five   | 5       |
+
+---
+
+# 📁 Project Structure
 
 ```
-1 GBP = 105.50 INR
+MASAI PROJECT/
+│
+├── README.md
+├── .gitignore
+│
+└── data_pipeline/
+    ├── scraper.py
+    ├── books_data.csv
+    └── requirements.txt
 ```
 
-- Converted text ratings into integer values.
+---
 
-| Text Rating | Integer Rating |
-|-------------|----------------|
-| One         | 1              |
-| Two         | 2              |
-| Three       | 3              |
-| Four        | 4              |
-| Five        | 5              |
-
-- Converted stock availability into Boolean values (`True` / `False`).
-
-
-
-## Technologies Used
+# 🛠 Technologies Used
 
 - Python
 - Requests
 - BeautifulSoup4
 - Pandas
 
+---
 
+# 📦 Installation
 
-## Project Structure
-
-```
-MASAI PROJECT/
-│
-├── .venv/
-├── .gitignore
-│
-└── data_pipeline/
-    ├── scraper.py
-    ├── requirements.txt
-    └── README.md
-```
-
-
-
-## Installations
-
-Install the required libraries:
+Clone the repository
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/narramukesh/Books-Data-Pipeline.git
 ```
 
-
-
-## To Run the Project Use This Command 
+Move into the project directory
 
 ```bash
-python scraper.py
+cd Books-Data-Pipeline
 ```
+
+Install dependencies
+
+```bash
+pip install -r data_pipeline/requirements.txt
+```
+
+---
+
+# ▶️ Run the Project
+
+```bash
+python data_pipeline/scraper.py
+```
+
+---
+
+# 📄 Output
+
+Running the project generates:
+
+```
+books_data.csv
+```
+
+The CSV file contains:
+
+| Column |
+|----------|
+| Title |
+| Price |
+| Rating |
+| Stock |
+| Category |
+| price_gbp |
+| price_inr |
+| rating |
+| in_stock |
+
+---
+
+# 📋 Sample Output
+
+| Title | Price | Rating | Category | price_inr |
+|-------|-------|--------|----------|-----------:|
+| A Light in the Attic | £51.77 | Three | Poetry | 5461.74 |
+| Tipping the Velvet | £53.74 | One | Historical Fiction | 5669.57 |
+| Soumission | £50.10 | One | Fiction | 5285.55 |
+
+---
+
+# 💡 Skills Demonstrated
+
+- Web Scraping
+- HTML Parsing
+- Requests Library
+- BeautifulSoup
+- Pandas
+- Data Cleaning
+- Data Transformation
+- Python Functions
+- Lists & Dictionaries
+- CSV File Generation
+- Git
+- GitHub
+
+---
+
+# 👨‍💻 Author
+
+**Narra Mukesh**
+
+Computer Science Engineering (AI & ML)
+
+Hyderabad, Telangana, India
+
+📧 Email: narramukesh007@gmail.com
+
+🔗 GitHub: https://github.com/narramukesh

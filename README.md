@@ -226,6 +226,7 @@ The CSV contains the following columns:
 ---
 
 Last updated: July 2026
+Project completed for Data Pipeline Assignment.
 
 # 👨‍💻 Author
 

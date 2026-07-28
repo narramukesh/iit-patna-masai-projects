@@ -15,17 +15,18 @@ def create_database(categories, df):
     """)
 
     cursor.execute("""
-    CREATE TABLE IF NOT EXISTS books (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT,
-        price_gbp REAL,
-        price_inr REAL,
-        rating INTEGER,
-        in_stock BOOLEAN,
-        category_id INTEGER,
-        FOREIGN KEY(category_id) REFERENCES categories(id)
-    )
-    """)
+CREATE TABLE IF NOT EXISTS books (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT,
+    price_gbp REAL,
+    price_inr REAL,
+    rating INTEGER,
+    in_stock BOOLEAN,
+    category_id INTEGER,
+    FOREIGN KEY(category_id) REFERENCES categories(id),
+    UNIQUE(title, category_id)
+)
+""")
     print("inserting data into categories and books tables")
     for category in categories:
         category_name = category["Category Name"]
@@ -42,10 +43,15 @@ def create_database(categories, df):
         FROM categories
         WHERE category_name = ?
         """, (book["Category"],))
-        category_id = cursor.fetchone()[0]
+        result = cursor.fetchone()
+
+        if result:
+            category_id = result[0]
+        else:
+            continue
 
         cursor.execute("""
-        INSERT INTO books (
+            INSERT OR IGNORE INTO books (            
             title,
             price_gbp,
             price_inr,

@@ -82,6 +82,10 @@ def scrape_books():
         .str.replace("£", "", regex=False)
         .astype(float)
     )
+    df["price_gbp"] = pd.to_numeric(
+    df["price_gbp"],
+    errors="coerce"
+    )
 
     df["price_gbp"] = df["price_gbp"] * 105.50
     df["price_inr"] = df["price_gbp"].round(2)
@@ -93,6 +97,9 @@ def scrape_books():
                                 "Four": 4,
                                 "Five": 5
                             })
+    df = df.dropna(
+    subset=["price_gbp", "rating"]
+    )
     df["in_stock"] = df["Stock"].str.contains("In stock").map({True: True,
                                                                 False: False})
 

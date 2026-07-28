@@ -26,8 +26,9 @@ The pipeline performs the following tasks:
 
 # ✨ Features
 
-- Scrapes all book categories
-- Handles multiple pages automatically
+- Scrapes books from at least 3 categories
+- Handles pagination automatically
+- Collects 60+ book records
 - Extracts:
   - Book Title
   - Price
@@ -42,33 +43,27 @@ The pipeline performs the following tasks:
 
 # 📊 Dataset Information
 
-Dataset contains:
-
-- ✅ 1000 Books
-- ✅ 50 Categories
+The pipeline scrapes book information from **at least 3 categories**, resulting in a dataset containing **60 or more books**, satisfying the assignment requirements.
 
 Each record contains:
 
 - Title
 - Price
 - Rating
-- Stock
+- Stock Availability
 - Category
 - Price (GBP)
 - Price (INR)
 
 ---
 
-# 🧹 Data Cleaning
+## Data Cleaning Decisions
 
-The following preprocessing steps are performed:
-
-- Removed the currency symbol from prices
-- Converted prices into numeric format
-- Converted GBP prices into INR
-- Converted text ratings into numeric values
-- Converted stock availability into Boolean values
-- Removed empty rows (if any)
+- Currency symbols were removed before numeric conversion.
+- Prices were converted to numeric values.
+- Ratings were converted from text to integers.
+- Stock availability was converted to Boolean values.
+- If a row contained invalid or unparseable numeric values, it was removed from the dataset using `dropna()` to ensure the pipeline continued without crashing.
 
 ### Rating Conversion
 
@@ -229,6 +224,8 @@ The CSV contains the following columns:
 - GitHub
 
 ---
+
+Last updated: July 2026
 
 # 👨‍💻 Author
 

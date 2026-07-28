@@ -1,6 +1,6 @@
 # 📚 Books Data Pipeline
 
-A Python-based Data Pipeline project that scrapes book information from the **Books to Scrape** website, cleans the data using **Pandas**, stores the processed data in a **SQLite database**, and exports the dataset to a CSV file.
+A Python-based Data Pipeline project that scrapes book information from the **Books to Scrape** website, cleans and transforms the collected data using **Pandas**, stores the processed data in a **SQLite** database, executes SQL queries for analysis, and exports the cleaned dataset to a CSV file.
 
 ---
 
@@ -16,34 +16,42 @@ This project demonstrates an end-to-end Data Pipeline built using Python.
 
 The pipeline performs the following tasks:
 
-- Scrapes book information from all categories
+- Scrapes book information from at least **3 categories**
 - Handles pagination automatically
 - Cleans and transforms the collected data
-- Stores the cleaned data into a SQLite database
+- Converts prices from GBP to INR
+- Stores the cleaned data in a normalized SQLite database
+- Executes SQL queries for data analysis
+- Reads SQL query results into Pandas DataFrames
+- Reproduces SQL JOIN operations using `pd.merge()`
 - Exports the cleaned dataset to a CSV file
 
 ---
 
 # ✨ Features
 
-- Scrapes books from at least 3 categories
+- Scrapes books from **3 or more categories**
+- Collects **60+ book records**
 - Handles pagination automatically
-- Collects 60+ book records
 - Extracts:
   - Book Title
-  - Price
-  - Rating
+  - Price (GBP)
+  - Star Rating
   - Stock Availability
   - Category
-- Cleans and transforms the data
+- Cleans and transforms the scraped data
+- Converts prices to INR
 - Stores data in SQLite
-- Exports data to CSV
+- Executes SQL queries
+- Reads SQL results into Pandas
+- Demonstrates JOIN operations using both SQL and Pandas
+- Exports cleaned data to CSV
 
 ---
 
 # 📊 Dataset Information
 
-The pipeline scrapes book information from **at least 3 categories**, resulting in a dataset containing **60 or more books**, satisfying the assignment requirements.
+The pipeline scrapes book information from **at least 3 categories**, producing a dataset containing **60 or more books**, satisfying the assignment requirements.
 
 Each record contains:
 
@@ -52,20 +60,31 @@ Each record contains:
 - Rating
 - Stock Availability
 - Category
-- Price (GBP)
-- Price (INR)
+- price_gbp
+- price_inr
+- rating
+- in_stock
 
 ---
 
-## Data Cleaning Decisions
+# 🧹 Data Cleaning Decisions
 
-- Currency symbols were removed before numeric conversion.
-- Prices were converted to numeric values.
-- Ratings were converted from text to integers.
-- Stock availability was converted to Boolean values.
-- If a row contained invalid or unparseable numeric values, it was removed from the dataset using `dropna()` to ensure the pipeline continued without crashing.
+The following preprocessing steps are performed:
 
-### Rating Conversion
+- Removed currency symbols from prices.
+- Converted prices into numeric values (`price_gbp`).
+- Converted text ratings into integer values (1–5).
+- Converted stock availability into Boolean values.
+- Converted GBP prices into INR using the fixed conversion rate:
+
+  **1 GBP = 105.50 INR**
+
+- Invalid or unparseable numeric values are handled safely using `pd.to_numeric(errors="coerce")`.
+- Rows containing invalid numeric values are removed using `dropna()` to prevent pipeline failures.
+
+---
+
+## ⭐ Rating Conversion
 
 | Rating | Numeric |
 |---------|---------|
@@ -79,7 +98,11 @@ Each record contains:
 
 # 🗄 Database
 
-SQLite database: **books_data.db**
+SQLite database:
+
+**books_data.db**
+
+The project uses a normalized relational database with a Primary Key / Foreign Key relationship.
 
 ## Tables
 
@@ -102,7 +125,30 @@ SQLite database: **books_data.db**
 | in_stock |
 | category_id |
 
-The **category_id** is linked to the **categories** table using a Foreign Key.
+`category_id` is a Foreign Key referencing the `categories` table.
+
+---
+
+# 🔍 SQL Operations
+
+The project demonstrates the following SQL operations:
+
+- SELECT
+- WHERE
+- ORDER BY
+- LIMIT
+- DISTINCT
+- IN
+- BETWEEN
+- INNER JOIN
+
+SQL query results are:
+
+- Executed against the SQLite database
+- Printed to the console
+- Read into Pandas using `pd.read_sql()`
+
+The SQL JOIN result is also reproduced using **`pd.merge()`** to demonstrate equivalent functionality in Pandas.
 
 ---
 
@@ -118,6 +164,7 @@ Books-Data-Pipeline/
     ├── main.py
     ├── scraper.py
     ├── database.py
+    ├── sql_queries.py
     ├── books_data.csv
     ├── books_data.db
     └── requirements.txt
@@ -132,24 +179,27 @@ Books-Data-Pipeline/
 - BeautifulSoup4
 - Pandas
 - SQLite3
+- SQL
+- Git
+- GitHub
 
 ---
 
 # 📦 Installation
 
-Clone the repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/narramukesh/Books-Data-Pipeline.git
 ```
 
-Move into the project directory
+Move into the project directory:
 
 ```bash
 cd Books-Data-Pipeline
 ```
 
-Install dependencies
+Install the required dependencies:
 
 ```bash
 pip install -r data_pipeline/requirements.txt
@@ -159,23 +209,31 @@ pip install -r data_pipeline/requirements.txt
 
 # ▶️ Run the Project
 
+Execute the pipeline:
+
 ```bash
 python data_pipeline/main.py
+```
+
+Execute SQL queries:
+
+```bash
+python data_pipeline/sql_queries.py
 ```
 
 ---
 
 # 📄 Output
 
-Running the project generates:
+Running the pipeline generates:
 
-- books_data.csv
-- books_data.db
+- `books_data.csv`
+- `books_data.db`
 
 The SQLite database contains:
 
-- categories table
-- books table
+- `categories`
+- `books`
 
 The CSV contains the following columns:
 
@@ -190,6 +248,8 @@ The CSV contains the following columns:
 | price_inr |
 | rating |
 | in_stock |
+
+The SQL query results are printed to the terminal and demonstrated using both SQL and Pandas.
 
 ---
 
@@ -215,9 +275,13 @@ The CSV contains the following columns:
 - Data Cleaning
 - Data Transformation
 - SQLite Database
-- SQL
 - Database Design
+- Primary Keys
 - Foreign Keys
+- SQL Queries
+- SQL JOIN
+- Pandas `read_sql()`
+- Pandas `merge()`
 - CSV Generation
 - Modular Python Programming
 - Git
@@ -225,13 +289,19 @@ The CSV contains the following columns:
 
 ---
 
-Last updated: July 2026
-Project completed for Data Pipeline Assignment.
+# 📌 Notes
+
+- Fixed Currency Conversion Rate: **1 GBP = 105.50 INR**
+- Developed as part of the **Data Pipeline Assignment**
+- The project follows a modular architecture consisting of separate scraping, database, and SQL query modules.
+
+---
 
 # 👨‍💻 Author
 
-Narra Mukesh
+**Narra Mukesh**
 
+Computer Science Engineering (AI & ML)
 
 Hyderabad, Telangana, India
 

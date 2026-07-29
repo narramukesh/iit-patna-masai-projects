@@ -20,7 +20,7 @@ cursor.execute(query1)
 for row in cursor.fetchall():
     print(row)
     
-    print("\nQuery 2: Top 10 Most Expensive Books\n")
+print("\nQuery 2: Top 10 Most Expensive Books\n")
 
 query2 = """
 SELECT title, price_inr

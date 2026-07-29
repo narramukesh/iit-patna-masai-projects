@@ -34,7 +34,7 @@ cursor.execute(query2)
 for row in cursor.fetchall():
     print(row)
     
-    print("\nQuery 3: Distinct Ratings\n")
+print("\nQuery 3: Distinct Ratings\n")
 
 query3 = """
 SELECT DISTINCT rating
@@ -46,7 +46,7 @@ cursor.execute(query3)
 for row in cursor.fetchall():
     print(row)
     
-    print("\nQuery 4: Books with Rating 4 or 5\n")
+print("\nQuery 4: Books with Rating 4 or 5\n")
 
 query4 = """
 SELECT title, rating
@@ -59,7 +59,7 @@ cursor.execute(query4)
 for row in cursor.fetchall():
     print(row)
     
-    print("\nQuery 5: Books with Categories\n")
+print("\nQuery 5: Books with Categories\n")
 
 query5 = """
 SELECT
@@ -76,7 +76,7 @@ cursor.execute(query5)
 for row in cursor.fetchall():
     print(row)
     
-    print("\nQuery 6: Books Between ₹3000 and ₹5000\n")
+print("\nQuery 6: Books Between ₹3000 and ₹5000\n")
 
 query6 = """
 SELECT title, price_inr
@@ -89,7 +89,7 @@ cursor.execute(query6)
 for row in cursor.fetchall():
     print(row)
     
-    print("\nReading Query 2 using pd.read_sql()\n")
+print("\nReading Query 2 using pd.read_sql()\n")
 
 df_query2 = pd.read_sql(query2, conn)
 print(df_query2)

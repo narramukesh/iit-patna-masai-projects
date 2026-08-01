@@ -1,124 +1,186 @@
-# 🚢 Titanic Data Analytics Project
+# 🚢 Titanic Exploratory Data Analysis (EDA)
 
-## 📖 Project Overview
+## 📌 Project Overview
 
-The objective of this project is to perform **Exploratory Data Analysis (EDA)** on the Titanic dataset using Python. The project focuses on understanding the dataset, cleaning the data, visualizing important patterns, and generating meaningful insights using data analysis techniques.
+This project performs **Exploratory Data Analysis (EDA)** on the **Titanic dataset** using Python. The objective is to understand the dataset, clean missing values, explore relationships between features, and visualize important patterns that influence passenger survival.
 
----
-
-## 🎯 Project Objectives
-
-- Load the Titanic dataset.
-- Perform Exploratory Data Analysis (EDA).
-- Understand the dataset structure.
-- Identify missing values and duplicate records.
-- Clean the dataset.
-- Create meaningful visualizations.
-- Generate insights from the data.
+The project demonstrates the complete workflow of data analysis, from loading the dataset to generating meaningful visual insights.
 
 ---
 
-## 🛠️ Technologies Used
+## 🎯 Objectives
 
-- Python 3.13.7
-- Jupyter Notebook
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
+- Load and inspect the Titanic dataset.
+- Understand the dataset structure and data types.
+- Identify and handle missing values.
+- Perform data cleaning and preprocessing.
+- Explore relationships between numerical and categorical features.
+- Generate meaningful visualizations.
+- Extract useful insights from the data.
 
 ---
 
-## 📁 Project Structure
+## 🛠️ Tech Stack
 
-```text
-analytics/
+- **Python 3.13.7**
+- **Jupyter Notebook**
+- **Pandas**
+- **NumPy**
+- **Matplotlib**
+- **Seaborn**
+
+---
+
+## 📂 Project Structure
+
+```
+iit_patna_masai_projects/
 │
-├── data/
-│   └── titanic.csv
+├── analytics/
+│   ├── data/
+│   │   └── titanic.csv
+│   │
+│   ├── notebooks/
+│   │   └── 01_eda.ipynb
+│   │
+│   ├── images/
+│   │
+│   └── models/
 │
-├── notebooks/
-│   └── 01_eda.ipynb
-│
-├── src/
-│
-├── reports/
+├── data_pipeline/
 │
 ├── requirements.txt
-│
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
 ---
 
 ## 📊 Dataset
 
-**Dataset Name:** Titanic
+**Dataset:** Titanic Dataset
 
 **Source:** Seaborn Built-in Dataset
 
-The dataset contains passenger information from the Titanic disaster, including:
+The dataset contains passenger information from the Titanic disaster.
 
-- Passenger Class
-- Gender
+### Features
+
+- Passenger Class (Pclass)
+- Name
+- Gender (Sex)
 - Age
+- SibSp (Siblings/Spouses)
+- Parch (Parents/Children)
 - Fare
 - Embarked Port
+- Deck
 - Survival Status
-- Family Information
 
 ---
 
-## 📅 Progress Log
+# 📈 Exploratory Data Analysis
 
-### ✅ Day 1
+## 1️⃣ Data Understanding
 
-- Created the Analytics project folder.
-- Created the project structure.
-- Created Python virtual environment (.venv).
-- Installed required Python libraries.
-- Installed Jupyter Notebook.
-- Configured Jupyter Kernel.
-- Created the first notebook (`01_eda.ipynb`).
-
----
-
-### ✅ Day 2
-
-- Imported required libraries.
-- Loaded the Titanic dataset using Seaborn.
-- Displayed the dataset.
-- Saved the dataset as `titanic.csv`.
-- Started Exploratory Data Analysis (EDA).
+- Loaded the Titanic dataset.
+- Examined dataset structure using:
+  - `head()`
+  - `tail()`
+  - `info()`
+  - `describe()`
+  - `shape`
+  - `columns`
 
 ---
 
-## ▶️ How to Run the Project
+## 2️⃣ Missing Value Analysis
 
-### Clone the repository
+Checked missing values using:
+
+```python
+df.isnull().sum()
+```
+
+### Missing Data Handling
+
+| Column | Technique Used |
+|----------|----------------|
+| Age | Filled using Median |
+| Embarked | Filled using Mode |
+| Deck | Dropped due to excessive missing values |
+
+---
+
+## 3️⃣ Data Visualization
+
+The following visualizations were created using **Matplotlib** and **Seaborn**.
+
+### 📌 Count Plot
+
+Used to analyze categorical variables.
+
+Examples:
+
+- Survival Count
+- Passenger Class Distribution
+- Gender Distribution
+- Embarkation Distribution
+
+---
+
+### 📌 Scatter Plot
+
+Analyzed relationships between numerical variables.
+
+Example:
+
+- Age vs Fare
+
+---
+
+### 📌 Pair Plot
+
+Compared multiple numerical features simultaneously.
+
+Helps identify:
+
+- Feature relationships
+- Distributions
+- Trends
+- Outliers
+
+---
+
+### 📌 Correlation Heatmap
+
+Generated a heatmap to understand the correlation among numerical features.
+
+---
+
+## 📋 Key Insights
+
+- Female passengers had a higher survival rate than male passengers.
+- First-class passengers had better survival chances.
+- Younger passengers showed relatively higher survival rates.
+- Fare was positively associated with passenger class.
+- The **Deck** column contained many missing values and was removed.
+- Missing values in **Age** and **Embarked** were handled using appropriate statistical methods.
+
+---
+
+## ▶️ How to Run
+
+### Clone the Repository
 
 ```bash
 git clone https://github.com/narramukesh/iit-patna-masai-projects.git
 ```
 
-### Navigate to the analytics folder
+### Navigate to the Project
 
 ```bash
-cd analytics
-```
-
-### Create Virtual Environment
-
-```bash
-python -m venv .venv
-```
-
-### Activate Virtual Environment
-
-#### Windows
-
-```powershell
-.\.venv\Scripts\Activate.ps1
+cd iit_patna_masai_projects
 ```
 
 ### Install Dependencies
@@ -136,20 +198,52 @@ jupyter notebook
 Open:
 
 ```
-notebooks/01_eda.ipynb
+analytics/notebooks/01_eda.ipynb
 ```
 
-and run the notebook.
+Run all cells.
 
 ---
 
-## 📌 Current Status
+## 📸 Sample Visualizations
 
-🟢 Project Setup Completed
+You can add screenshots of your plots here.
 
-🟢 Dataset Loaded Successfully
+Example:
 
-🟡 Exploratory Data Analysis In Progress
+```
+analytics/images/
+```
+
+- Heatmap
+- Count Plot
+- Scatter Plot
+- Pair Plot
+
+---
+
+## 🚀 Future Improvements
+
+- Feature Engineering
+- Machine Learning Model
+- Survival Prediction
+- Model Evaluation
+- Hyperparameter Tuning
+- Model Deployment
+
+---
+
+## 📚 Learning Outcomes
+
+Through this project, I learned:
+
+- Data Cleaning
+- Missing Value Handling
+- Exploratory Data Analysis (EDA)
+- Data Visualization
+- Correlation Analysis
+- Statistical Thinking
+- Python Libraries for Data Analysis
 
 ---
 
@@ -157,3 +251,4 @@ and run the notebook.
 
 **Narra Mukesh**
 
+GitHub: https://github.com/narramukesh

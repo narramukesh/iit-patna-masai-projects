@@ -1,429 +1,251 @@
-# 🚢 Titanic Analytics Pipeline
+# 🚢 Titanic Exploratory Data Analysis (EDA)
 
 ## 📌 Project Overview
 
-This project implements a complete **Analytics Pipeline** on the Titanic dataset using Python and Scikit-learn. It begins with Exploratory Data Analysis (EDA), continues through data cleaning and visualization, and then builds multiple machine learning models for survival prediction. The project also includes hyperparameter tuning, class imbalance handling, a regression side-task, and model deployment using a saved pipeline.
+This project performs **Exploratory Data Analysis (EDA)** on the **Titanic dataset** using Python. The objective is to understand the dataset, clean missing values, explore relationships between features, and visualize important patterns that influence passenger survival.
 
-The dataset is loaded once using Seaborn, saved as an offline CSV, and reused throughout the project.
-
----
-
-# 🎯 Project Objectives
-
-- Load and profile the Titanic dataset.
-- Save the dataset as an offline CSV.
-- Analyze and handle missing values.
-- Perform Exploratory Data Analysis (EDA).
-- Detect outliers using the IQR method.
-- Analyze feature relationships using visualizations.
-- Build multiple classification models.
-- Compare model performance.
-- Handle class imbalance.
-- Perform hyperparameter tuning.
-- Build a regression model.
-- Save the best machine learning pipeline.
+The project demonstrates the complete workflow of data analysis, from loading the dataset to generating meaningful visual insights.
 
 ---
 
-# 🛠️ Technologies Used
+## 🎯 Objectives
 
-- Python 3.11
-- Jupyter Notebook
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Imbalanced-learn (SMOTE)
-- Joblib
+- Load and inspect the Titanic dataset.
+- Understand the dataset structure and data types.
+- Identify and handle missing values.
+- Perform data cleaning and preprocessing.
+- Explore relationships between numerical and categorical features.
+- Generate meaningful visualizations.
+- Extract useful insights from the data.
 
 ---
 
-# 📂 Project Structure
+## 🛠️ Tech Stack
 
-```text
+- **Python 3.13.7**
+- **Jupyter Notebook**
+- **Pandas**
+- **NumPy**
+- **Matplotlib**
+- **Seaborn**
+
+---
+
+## 📂 Project Structure
+
+```
 iit_patna_masai_projects/
 │
 ├── analytics/
-│   │
 │   ├── data/
-│   │     └── titanic.csv
+│   │   └── titanic_cleaned.csv
 │   │
 │   ├── notebooks/
-│   │     ├── 01_eda.ipynb
-│   │     └── 02_modeling.ipynb
+│   │   └── 01_eda.ipynb
 │   │
 │   ├── images/
 │   │
-│   ├── models/
-│   │     └── best_random_forest_pipeline.joblib
-│   │
-│   └── README.md
+│   └── models/
 │
 ├── data_pipeline/
 │
 ├── requirements.txt
-│
+├── README.md
 └── .gitignore
 ```
 
 ---
 
-# 📊 Dataset
+## 📊 Dataset
 
-**Dataset:** Titanic
+**Dataset:** Titanic Dataset
 
 **Source:** Seaborn Built-in Dataset
 
 The dataset contains passenger information from the Titanic disaster.
 
-Main features include:
+### Features
 
-- Survived
-- Passenger Class
-- Sex
+- Passenger Class (Pclass)
+- Name
+- Gender (Sex)
 - Age
-- SibSp
-- Parch
+- SibSp (Siblings/Spouses)
+- Parch (Parents/Children)
 - Fare
-- Embarked
+- Embarked Port
 - Deck
-- Alone
-- Adult Male
+- Survival Status
 
 ---
 
-# 📈 Part A – Exploratory Data Analysis
+# 📈 Exploratory Data Analysis
 
-## Dataset Profiling
+## 1️⃣ Data Understanding
 
-Performed:
-
-- head()
-- tail()
-- info()
-- describe()
-- shape
-- columns
-
----
-
-## Missing Value Analysis
-
-Calculated missing percentage for every column.
-
-### Missing Value Handling
-
-| Column | Missing Percentage | Strategy |
-|----------|-------------------|----------|
-| Age | 19.87% | Median Imputation |
-| Embarked | 0.22% | Drop Missing Rows |
-| Deck | 77.22% | Dropped Column |
+- Loaded the Titanic dataset.
+- Examined dataset structure using:
+  - `head()`
+  - `tail()`
+  - `info()`
+  - `describe()`
+  - `shape`
+  - `columns`
 
 ---
 
-## Outlier Detection
+## 2️⃣ Missing Value Analysis
 
-Used the IQR method to detect outliers for:
+Checked missing values using:
 
-- Age
-- Fare
+```python
+df.isnull().sum()
+```
 
-Reported:
+### Missing Data Handling
 
-- Number of outliers
-- Lower Bound
-- Upper Bound
-
----
-
-## Statistical Analysis
-
-Calculated:
-
-- Mean
-- Median
-- Mode
-
-Determined the distribution of Fare using:
-
-- Mean
-- Median
-- Mode comparison
+| Column | Technique Used |
+|----------|----------------|
+| Age | Filled using Median |
+| Embarked | Filled using Mode |
+| Deck | Dropped due to excessive missing values |
 
 ---
 
-## Bivariate Analysis
+## 3️⃣ Data Visualization
 
-Computed survival rate based on:
+The following visualizations were created using **Matplotlib** and **Seaborn**.
 
-- Sex
-- Passenger Class
-- Sex + Passenger Class
+### 📌 Count Plot
 
----
+Used to analyze categorical variables.
 
-## Correlation Analysis
+Examples:
 
-Created a correlation matrix using:
-
-- survived
-- pclass
-- age
-- sibsp
-- parch
-- fare
-
-Displayed the matrix using a heatmap and interpreted the strongest correlations.
+- Survival Count
+- Passenger Class Distribution
+- Gender Distribution
+- Embarkation Distribution
 
 ---
 
-## Data Visualization
+### 📌 Scatter Plot
 
-Created multiple visualizations including:
+Analyzed relationships between numerical variables.
 
-- Count Plot
-- Histogram
-- Box Plot
-- Scatter Plot
-- Pair Plot
-- Heatmap
+Example:
 
-Each visualization includes a written interpretation.
+- Age vs Fare
 
 ---
 
-## Standardization
+### 📌 Pair Plot
 
-Performed exploratory standardization of:
+Compared multiple numerical features simultaneously.
 
-- Age
-- Fare
+Helps identify:
 
-Verified transformed values have approximately:
-
-- Mean = 0
-- Standard Deviation = 1
-
----
-
-# 🤖 Part B – Predictive Modeling
-
-## Train-Test Split
-
-Used a stratified train-test split to preserve the class distribution.
+- Feature relationships
+- Distributions
+- Trends
+- Outliers
 
 ---
 
-## Data Preprocessing
+### 📌 Correlation Heatmap
 
-Implemented preprocessing using:
-
-- SimpleImputer
-- OneHotEncoder
-- StandardScaler
-- ColumnTransformer
-
-All preprocessing steps were fitted only on the training data.
+Generated a heatmap to understand the correlation among numerical features.
 
 ---
 
-## Classification Models
+## 📋 Key Insights
 
-Built the following models:
-
-- Logistic Regression
-- Decision Tree Classifier
-- Random Forest Classifier
-
----
-
-## Decision Tree Visualization
-
-Visualized the trained Decision Tree using:
-
-- plot_tree()
+- Female passengers had a higher survival rate than male passengers.
+- First-class passengers had better survival chances.
+- Younger passengers showed relatively higher survival rates.
+- Fare was positively associated with passenger class.
+- The **Deck** column contained many missing values and was removed.
+- Missing values in **Age** and **Embarked** were handled using appropriate statistical methods.
 
 ---
 
-## Model Evaluation
+## ▶️ How to Run
 
-Evaluated each model using:
-
-- Confusion Matrix
-- Accuracy
-- Precision
-- Recall
-- F1 Score
-- ROC Curve
-- AUC Score
-
-Displayed the results in a comparison table.
-
----
-
-# ⚖️ Class Imbalance Handling
-
-Compared three approaches:
-
-1. Baseline Random Forest
-2. Random Forest with class_weight="balanced"
-3. Random Forest trained using SMOTE
-
-Compared:
-
-- Precision
-- Recall
-- F1 Score
-
----
-
-# 🔍 Hyperparameter Tuning
-
-Optimized Random Forest using GridSearchCV.
-
-Parameters tuned:
-
-- n_estimators
-- max_depth
-- max_features
-
-Reported:
-
-- Best Parameters
-- Cross Validation Score
-- Out-of-Bag (OOB) Score
-
----
-
-# 📈 Regression Task
-
-Predicted Fare using Linear Regression.
-
-Evaluation Metrics:
-
-- MAE
-- RMSE
-- R² Score
-- Adjusted R²
-
-Generated a Residual Plot and analyzed heteroscedasticity.
-
----
-
-# 💾 Model Saving
-
-Saved the complete machine learning pipeline using Joblib.
-
-Included:
-
-- Preprocessing
-- Encoding
-- Scaling
-- Trained Model
-
-Reloaded the saved pipeline and verified predictions on raw data.
-
----
-
-# 📊 Model Comparison
-
-Classification Metrics:
-
-- Accuracy
-- Precision
-- Recall
-- F1 Score
-- AUC
-
-Regression Metrics:
-
-- MAE
-- RMSE
-- R²
-- Adjusted R²
-
----
-
-# 🏆 Final Recommendation
-
-Among all classification models, the tuned Random Forest Classifier achieved the best overall performance. Hyperparameter tuning improved the model, while SMOTE helped address class imbalance. The complete preprocessing and model pipeline was saved using Joblib, making it suitable for deployment on new raw data.
-
----
-
-# ▶️ How to Run
-
-## Clone Repository
+### Clone the Repository
 
 ```bash
 git clone https://github.com/narramukesh/iit-patna-masai-projects.git
 ```
 
----
-
-## Navigate to Analytics Folder
+### Navigate to the Project
 
 ```bash
-cd analytics
+cd iit_patna_masai_projects
 ```
 
----
-
-## Create Virtual Environment
-
-```bash
-python -m venv .venv
-```
-
----
-
-## Activate Environment (Windows)
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
----
-
-## Install Dependencies
+### Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-## Launch Jupyter Notebook
+### Launch Jupyter Notebook
 
 ```bash
 jupyter notebook
 ```
 
-Run notebooks in order:
+Open:
 
-1. `01_eda.ipynb`
-2. `02_modeling.ipynb`
+```
+analytics/notebooks/01_eda.ipynb
+```
+
+Run all cells.
 
 ---
 
-# 📚 Learning Outcomes
+## 📸 Sample Visualizations
 
-This project demonstrates practical experience with:
+You can add screenshots of your plots here.
 
-- Exploratory Data Analysis
-- Missing Value Handling
+Example:
+
+```
+analytics/images/
+```
+
+- Heatmap
+- Count Plot
+- Scatter Plot
+- Pair Plot
+
+---
+
+## 🚀 Future Improvements
+
 - Feature Engineering
-- Data Visualization
-- Machine Learning Pipelines
+- Machine Learning Model
+- Survival Prediction
 - Model Evaluation
-- Class Imbalance Handling
 - Hyperparameter Tuning
-- Regression Analysis
-- Pipeline Deployment
+- Model Deployment
 
 ---
 
-# 👨‍💻 Author
+## 📚 Learning Outcomes
+
+- Data Cleaning
+- Missing Value Handling
+- Exploratory Data Analysis (EDA)
+- Data Visualization
+- Correlation Analysis
+- Statistical Thinking
+- Python Libraries for Data Analysis
+
+---
+
+## 👨‍💻 Author
 
 **Narra Mukesh**
 

@@ -8,3 +8,16 @@ scikit-learn
 imbalanced-learn 
 joblib 
 notebook
+fastapi
+uvicorn
+langgraph
+langchain
+chromadb
+sentence-transformers
+streamlit
+requests
+pydantic
+python-dotenv
+typing-extensions
+langchain-core
+langchain-community

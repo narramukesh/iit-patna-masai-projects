@@ -1,3 +1,5 @@
+from urllib import response
+
 import requests
 import pandas as pd
 from bs4 import BeautifulSoup
@@ -15,7 +17,12 @@ headers = {
 books_data = []
 def scrape_books():
     print("Scrape function started")
-    response = requests.get(BASE_URL, headers=headers, timeout=10)
+    response = requests.get(
+    BASE_URL,
+    headers=headers,
+    timeout=10
+    )
+    response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
     categories = []
     sidebar = soup.find("aside")
@@ -87,8 +94,7 @@ def scrape_books():
     errors="coerce"
     )
 
-    df["price_gbp"] = df["price_gbp"] * 105.50
-    df["price_inr"] = df["price_gbp"].round(2)
+    df["price_inr"] = (df["price_gbp"] * 105.50).round(2)
 
     df["rating"] = df["Rating"].map({
                                 "One": 1,

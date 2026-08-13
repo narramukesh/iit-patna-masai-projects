@@ -1,130 +1,102 @@
-from pathlib import Path
 import sqlite3
 import pandas as pd
 
-DB_PATH = Path(__file__).parent / "books_data.db"
 
-conn = sqlite3.connect(DB_PATH)
-cursor = conn.cursor()
+DB_PATH = "books_data.db"
+OUTPUT_PATH = "sql_output.txt"
 
-print("\nQuery 1: Books with rating 5\n")
 
-query1 = """
-SELECT title, rating
-FROM books
-WHERE rating = 5;
-"""
+queries = {
+    "Query 1 - SELECT and WHERE": """
+        SELECT title, price_gbp, rating, in_stock
+        FROM books
+        WHERE in_stock = 1;
+    """,
 
-cursor.execute(query1)
+    "Query 2 - ORDER BY": """
+        SELECT title, price_gbp
+        FROM books
+        ORDER BY price_gbp DESC;
+    """,
 
-for row in cursor.fetchall():
-    print(row)
-    
-print("\nQuery 2: Top 10 Most Expensive Books\n")
+    "Query 3 - LIMIT": """
+        SELECT title, price_gbp, rating
+        FROM books
+        ORDER BY rating DESC
+        LIMIT 10;
+    """,
 
-query2 = """
-SELECT title, price_inr
-FROM books
-ORDER BY price_inr DESC
-LIMIT 10;
-"""
+    "Query 4 - DISTINCT": """
+        SELECT DISTINCT category_name
+        FROM categories
+        ORDER BY category_name;
+    """,
 
-cursor.execute(query2)
+    "Query 5 - BETWEEN": """
+        SELECT title, price_gbp, price_inr
+        FROM books
+        WHERE price_gbp BETWEEN 10 AND 30
+        ORDER BY price_gbp;
+    """,
 
-for row in cursor.fetchall():
-    print(row)
-    
-print("\nQuery 3: Distinct Ratings\n")
+    "Query 6 - IN": """
+        SELECT title, rating, in_stock
+        FROM books
+        WHERE rating IN (4, 5)
+        ORDER BY rating DESC;
+    """,
 
-query3 = """
-SELECT DISTINCT rating
-FROM books;
-"""
+    "Query 7 - JOIN": """
+        SELECT
+            b.title,
+            c.category_name,
+            b.rating,
+            b.price_gbp,
+            b.price_inr,
+            b.in_stock
+        FROM books b
+        JOIN categories c
+            ON b.category_id = c.category_id
+        ORDER BY b.rating DESC, b.price_gbp DESC
+        LIMIT 10;
+    """
+}
 
-cursor.execute(query3)
 
-for row in cursor.fetchall():
-    print(row)
-    
-print("\nQuery 4: Books with Rating 4 or 5\n")
+def main():
 
-query4 = """
-SELECT title, rating
-FROM books
-WHERE rating IN (4,5);
-"""
+    conn = sqlite3.connect(DB_PATH)
 
-cursor.execute(query4)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as output:
 
-for row in cursor.fetchall():
-    print(row)
-    
-print("\nQuery 5: Books with Categories\n")
+        output.write("ZEPT0 DATA PIPELINE - SQL QUERY OUTPUT\n")
+        output.write("=" * 80 + "\n\n")
 
-query5 = """
-SELECT
-    b.title,
-    c.category_name
-FROM books b
-JOIN categories c
-ON b.category_id = c.id
-LIMIT 20;
-"""
+        for query_name, query in queries.items():
 
-cursor.execute(query5)
+            output.write("=" * 80 + "\n")
+            output.write(f"{query_name}\n")
+            output.write("=" * 80 + "\n")
 
-for row in cursor.fetchall():
-    print(row)
-    
-print("\nQuery 6: Books Between ₹3000 and ₹5000\n")
+            output.write("\nSQL QUERY:\n")
+            output.write(query.strip())
+            output.write("\n\n")
 
-query6 = """
-SELECT title, price_inr
-FROM books
-WHERE price_inr BETWEEN 3000 AND 5000;
-"""
+            try:
+                df = pd.read_sql_query(query, conn)
 
-cursor.execute(query6)
+                output.write("OUTPUT:\n")
+                output.write(df.to_string(index=False))
+                output.write("\n\n")
 
-for row in cursor.fetchall():
-    print(row)
-    
-print("\nReading Query 2 using pd.read_sql()\n")
+            except Exception as e:
+                output.write(f"ERROR: {e}\n\n")
 
-df_query2 = pd.read_sql(query2, conn)
-print(df_query2)
+    conn.close()
 
-print("\nReading Query 5 using pd.read_sql()\n")
+    print(f"SQL queries executed successfully.")
+    print(f"Output saved to: {OUTPUT_PATH}")
 
-df_query5 = pd.read_sql(query5, conn)
-print(df_query5)
 
-books_df = pd.read_sql("SELECT * FROM books", conn)
-categories_df = pd.read_sql("SELECT * FROM categories", conn)
-
-merged_df = pd.merge(
-    books_df,
-    categories_df,
-    left_on="category_id",
-    right_on="id",
-)
-
-print("\nJOIN using pd.merge()\n")
-
-print(
-    merged_df[
-        ["title", "category_name"]
-    ].head(20)
-)
-
-print("\nSQL JOIN Output\n")
-print(df_query5.head(20))
-
-print("\nPandas Merge Output\n")
-print(
-    merged_df[
-        ["title", "category_name"]
-    ].head(20)
-)
-    
-conn.close()
+if __name__ == "__main__":
+    main()

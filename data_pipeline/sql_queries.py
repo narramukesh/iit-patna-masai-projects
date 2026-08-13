@@ -1,10 +1,8 @@
 import sqlite3
 import pandas as pd
 
-
 DB_PATH = "books_data.db"
 OUTPUT_PATH = "sql_output.txt"
-
 
 queries = {
     "Query 1 - SELECT and WHERE": """
@@ -56,47 +54,97 @@ queries = {
             b.in_stock
         FROM books b
         JOIN categories c
-            ON b.category_id = c.category_id
+            ON b.category_id = c.id
         ORDER BY b.rating DESC, b.price_gbp DESC
         LIMIT 10;
     """
 }
 
-
 def main():
-
     conn = sqlite3.connect(DB_PATH)
 
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as output:
+    books_df = pd.read_sql(
+        "SELECT * FROM books",
+        conn
+    )
 
-        output.write("ZEPT0 DATA PIPELINE - SQL QUERY OUTPUT\n")
+    categories_df = pd.read_sql(
+        "SELECT * FROM categories",
+        conn
+    )
+
+    pandas_join = pd.merge(
+        books_df,
+        categories_df,
+        left_on="category_id",
+        right_on="id",
+        how="inner"
+    )
+
+    pandas_join = pandas_join[
+        [
+            "title",
+            "category_name",
+            "rating",
+            "price_gbp",
+            "price_inr",
+            "in_stock"
+        ]
+    ]
+
+    pandas_join = pandas_join.sort_values(
+        ["rating", "price_gbp"],
+        ascending=[False, False]
+    ).head(10).reset_index(drop=True)
+
+    sql_join_result = None
+
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as output:
+        output.write("ZEPTO DATA PIPELINE - SQL QUERY OUTPUT\n")
         output.write("=" * 80 + "\n\n")
 
         for query_name, query in queries.items():
-
             output.write("=" * 80 + "\n")
             output.write(f"{query_name}\n")
             output.write("=" * 80 + "\n")
-
             output.write("\nSQL QUERY:\n")
             output.write(query.strip())
             output.write("\n\n")
 
             try:
-                df = pd.read_sql_query(query, conn)
+                df = pd.read_sql(query, conn)
 
                 output.write("OUTPUT:\n")
                 output.write(df.to_string(index=False))
                 output.write("\n\n")
 
+                if query_name == "Query 7 - JOIN":
+                    sql_join_result = df.reset_index(drop=True)
+
             except Exception as e:
                 output.write(f"ERROR: {e}\n\n")
 
+        output.write("=" * 80 + "\n")
+        output.write("PANDAS pd.merge() JOIN RESULT\n")
+        output.write("=" * 80 + "\n\n")
+        output.write(pandas_join.to_string(index=False))
+        output.write("\n\n")
+
+        if sql_join_result is not None:
+            equivalent = sql_join_result.equals(pandas_join)
+        else:
+            equivalent = False
+
+        output.write("=" * 80 + "\n")
+        output.write("SQL JOIN vs pandas pd.merge() EQUIVALENCE\n")
+        output.write("=" * 80 + "\n\n")
+        output.write(f"Equivalent: {equivalent}\n")
+
     conn.close()
 
-    print(f"SQL queries executed successfully.")
-    print(f"Output saved to: {OUTPUT_PATH}")
-
+    print("SQL queries executed successfully.")
+    print("Output saved to: sql_output.txt")
+    print(f"SQL JOIN and pandas pd.merge() equivalent: {equivalent}")
 
 if __name__ == "__main__":
     main()

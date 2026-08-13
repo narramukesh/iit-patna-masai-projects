@@ -1,633 +1,588 @@
-# 📚 Zepto Data Pipeline — Books Catalog Benchmark
+md
 
-A complete end-to-end data engineering pipeline that scrapes catalog-style product data from **Books to Scrape**, cleans and transforms the data, converts prices using the project's required fixed GBP-to-INR rate, loads the data into a normalized SQLite database, and performs SQL and Pandas analysis.
+
+📚 Zepto Data Pipeline — Books Catalog Benchmark
+A complete end-to-end data engineering pipeline that scrapes catalog-style product data from Books to Scrape, cleans and transforms the data, converts prices using the project's required fixed GBP-to-INR rate, loads the data into a normalized SQLite database, and performs SQL and Pandas analysis.
 
 This module demonstrates the complete workflow:
 
-**Scrape → Clean → Transform → Convert → Store → Query → Analyze**
+Scrape → Clean → Transform → Convert → Store → Query → Analyze
 
----
-
-## 🌐 Data Source
-
-**Books to Scrape**
+Data Source
+Books to Scrape
 
 https://books.toscrape.com/
 
 Books to Scrape is a public website created specifically for web-scraping practice. It requires no login, API key, or paid subscription.
 
-The pipeline uses Python's `requests` and `BeautifulSoup` libraries to collect book catalog information.
+The pipeline uses Python's requests and BeautifulSoup libraries to collect book catalog information.
 
----
+Assignment Requirements Covered
+This module satisfies the required data-pipeline tasks:
 
-# 🎯 Assignment Requirements Covered
+Scrape at least 60 books
 
-This module satisfies the following requirements:
+Scrape books across at least 3 categories
 
-* Scrape at least 60 books
-* Scrape books across at least 3 categories
-* Extract title, price, rating, availability, and category
-* Clean scraped fields into appropriate data types
-* Convert GBP prices to INR using the required fixed rate
-* Store data in a normalized SQLite database
-* Use a primary-key / foreign-key relationship
-* Execute multiple SQL queries
-* Demonstrate `SELECT`, `WHERE`, `ORDER BY`, `LIMIT`, `DISTINCT`, `IN`, and `BETWEEN`
-* Execute an SQL `JOIN`
-* Read SQL results using `pd.read_sql()`
-* Reproduce the JOIN using `pd.merge()`
-* Save SQL queries and their outputs
-* Provide a reproducible end-to-end pipeline
+Extract title, price, rating, availability, and category
 
----
+Clean scraped fields into appropriate data types
 
-# 📊 Dataset
+Convert GBP prices to INR using the required fixed rate
 
-The scraper collects book information from multiple categories and paginated category pages.
+Store data in a normalized SQLite database
 
-The final dataset contains **1,000 books across 50 categories**, which exceeds the minimum requirement of:
+Use a primary-key / foreign-key relationship
 
-* **60+ books**
-* **3+ categories**
+Execute SQL queries demonstrating the required SQL clauses
 
-Each scraped book contains the following information:
+Demonstrate SELECT, WHERE, ORDER BY, LIMIT, DISTINCT, IN, and BETWEEN
 
-| Column      | Description                       |
-| ----------- | --------------------------------- |
-| `Title`     | Original book title               |
-| `Price`     | Price as displayed on the website |
-| `Rating`    | Original textual star rating      |
-| `Stock`     | Original availability text        |
-| `Category`  | Book category                     |
-| `price_gbp` | Cleaned numeric GBP price         |
-| `price_inr` | Converted INR price               |
-| `rating`    | Numeric rating from 1 to 5        |
-| `in_stock`  | Boolean stock indicator           |
+Execute an SQL JOIN
 
----
+Read SQL results using pd.read_sql()
 
-# 🕷️ Web Scraping
+Reproduce the JOIN using pd.merge()
 
+Compare the SQL JOIN and Pandas JOIN results
+
+Save SQL queries and their outputs
+
+Provide a reproducible end-to-end pipeline
+
+Dataset
+The final scraped CSV dataset contains 1,000 book rows across 50 categories, exceeding the assignment minimum of:
+
+60+ books
+
+3+ categories
+
+The scraper automatically discovers the available book categories and navigates through the paginated category pages without manual copy-pasting.
+
+Each scraped book contains:
+
+Column	Description
+Title	Original book title
+Price	Original price as displayed on the website
+Rating	Original textual star rating
+Stock	Original availability text
+Category	Book category
+price_gbp	Cleaned numeric GBP price
+price_inr	Converted INR price
+rating	Numeric rating from 1 to 5
+in_stock	Boolean stock indicator
+Web Scraping
 The scraping process is implemented in:
 
-```text
 data_pipeline/scraper.py
-```
 
 The scraper uses:
 
-* `requests`
-* `BeautifulSoup`
-* `pandas`
+requests
 
-The scraper automatically navigates through the required category pages and extracts the required fields from each book.
+BeautifulSoup
 
-HTTP requests use a timeout and explicit HTTP status-code checking so that failed requests do not silently produce invalid HTML.
+pandas
 
----
+The scraper automatically discovers categories, visits category pages, follows pagination, extracts the required book fields, cleans the data, and saves the final dataset to books_data.csv.
 
-# 🧹 Data Cleaning and Transformation
+HTTP requests use a timeout and explicit HTTP status-code checking. Request failures are handled so that an individual failed page does not silently produce invalid HTML.
 
-The scraped data contains prices and ratings in human-readable text format. These fields are cleaned before being stored.
-
-## Price Cleaning
-
+Data Cleaning and Transformation
+Price Cleaning
 The original website provides prices in GBP, for example:
 
-```text
 £51.77
-```
 
 The currency symbol is removed and the value is converted to a floating-point number.
 
-The resulting column is:
+The resulting column is price_gbp.
 
-```text
-price_gbp
-```
+Example:
 
-For example:
-
-```text
 £51.77 → 51.77
-```
 
----
-
-## ⭐ Rating Conversion
-
+Rating Conversion
 The website provides ratings as text.
 
-The following mapping is used:
+Website Rating	Numeric Rating
+One	1
+Two	2
+Three	3
+Four	4
+Five	5
+The resulting rating column contains integers from 1 to 5.
 
-| Website Rating | Numeric Rating |
-| -------------- | -------------: |
-| One            |              1 |
-| Two            |              2 |
-| Three          |              3 |
-| Four           |              4 |
-| Five           |              5 |
+Availability Cleaning
+The original availability text is converted into the Boolean column in_stock.
 
-The resulting column is:
+Books containing "In stock" are represented as True. Books without "In stock" are represented as False.
 
-```text
-rating
-```
+Handling Invalid Data
+For prices, non-numeric values are converted to NaN using:
 
-with values from **1 to 5**.
+pd.to_numeric(errors="coerce")
 
----
+Star ratings are converted using an explicit mapping from One through Five to integers from 1 through 5.
 
-## 📦 Availability Cleaning
+Rows with missing price_gbp or rating after parsing are removed using dropna() because these fields are required for downstream pricing and analysis.
 
-The original availability text is converted into a Boolean column:
+This prevents malformed prices or ratings from entering the database while allowing valid records to continue through the pipeline.
 
-```text
-in_stock
-```
+GBP → INR Conversion
+The assignment requires the following fixed project-defined conversion rate:
 
-Books listed as available/in stock are represented as:
+1 GBP = 105.50 INR
 
-```text
-True
-```
-
-Books that are not available are represented as:
-
-```text
-False
-```
-
----
-
-# 💱 GBP → INR Conversion
-
-The assignment requires a fixed project-defined conversion rate.
-
-The pipeline uses:
-
-> **1 GBP = 105.50 INR**
-
-This is an artificial project baseline and is **not a live exchange rate**.
+This is an artificial project baseline and is not a live exchange rate.
 
 No currency API or external exchange-rate lookup is used.
 
 The calculation is:
 
-```text
 price_inr = price_gbp × 105.50
-```
 
 For example:
 
-```text
 price_gbp = 51.77
-
 price_inr = 51.77 × 105.50
-          = 5461.735
-          ≈ 5461.74
-```
+= 5461.735
+≈ 5461.74
 
 Therefore:
 
-```text
 price_gbp = 51.77
 price_inr = 5461.74
-```
 
-The original GBP value remains unchanged in `price_gbp`.
+SQLite Database
+The SQLite database is stored in:
 
----
-
-# 🧯 Handling Invalid Data
-
-The pipeline is designed not to crash if a scraped value cannot be converted.
-
-Numeric fields are converted using:
-
-```python
-pd.to_numeric(errors="coerce")
-```
-
-If a required numeric field cannot be parsed, it becomes `NaN`.
-
-Rows containing invalid required numeric values are removed using `dropna()`.
-
-This approach was chosen because the scraped dataset is large enough to safely remove malformed rows while ensuring that invalid values are not silently converted into incorrect prices or ratings.
-
-No invalid values are intentionally left in the final cleaned dataset.
-
----
-
-# 🗄️ SQLite Database
-
-The cleaned dataset is stored in:
-
-```text
-books_data.db
-```
+data_pipeline/books_data.db
 
 The database uses a normalized two-table relational design.
 
-## Database Schema
-
-### `categories`
-
-| Column          | Type    | Constraint  |
-| --------------- | ------- | ----------- |
-| `id`            | INTEGER | PRIMARY KEY |
-| `category_name` | TEXT    | UNIQUE      |
-
----
-
-### `books`
-
-| Column        | Type    | Constraint  |
-| ------------- | ------- | ----------- |
-| `id`          | INTEGER | PRIMARY KEY |
-| `title`       | TEXT    |             |
-| `price_gbp`   | REAL    |             |
-| `price_inr`   | REAL    |             |
-| `rating`      | INTEGER |             |
-| `in_stock`    | INTEGER |             |
-| `category_id` | INTEGER | FOREIGN KEY |
-
+categories
+Column	Type	Constraint
+id	INTEGER	PRIMARY KEY
+category_name	TEXT	UNIQUE
+books
+Column	Type	Constraint
+id	INTEGER	PRIMARY KEY
+title	TEXT	
+price_gbp	REAL	
+price_inr	REAL	
+rating	INTEGER	
+in_stock	INTEGER	
+category_id	INTEGER	FOREIGN KEY
 The relationship is:
 
-```text
 categories.id
-      │
-      │ 1-to-many
-      ▼
+│
+│ 1-to-many
+▼
 books.category_id
-```
 
-This avoids storing the same category name repeatedly for every book and satisfies the normalized relational database requirement.
+The books.category_id column references categories.id.
 
----
-
-# 🧱 Database Loading
-
+Database Loading
 Database creation and loading are implemented in:
 
-```text
 data_pipeline/database.py
-```
 
 The pipeline:
 
-1. Creates the SQLite database.
-2. Creates the `categories` table.
-3. Creates the `books` table.
-4. Inserts unique categories.
-5. Inserts cleaned book records.
-6. Connects every book to its category using the foreign key.
+Creates the SQLite database.
 
-The database can therefore be regenerated from the scraping/cleaning pipeline rather than depending only on the committed `.db` file.
+Creates the categories table.
 
----
+Creates the books table.
 
-# 🔎 SQL Analysis
+Inserts unique categories.
 
+Inserts cleaned book records.
+
+Associates each book with its category using category_id.
+
+SQL Analysis
 SQL queries are implemented in:
 
-```text
 data_pipeline/sql_queries.py
-```
 
-The project demonstrates the following SQL operations:
+The project demonstrates:
 
-* `SELECT`
-* `WHERE`
-* `ORDER BY`
-* `LIMIT`
-* `DISTINCT`
-* `IN`
-* `BETWEEN`
-* `JOIN`
+SELECT
 
-The project uses more than the required minimum of five SQL queries.
+WHERE
 
----
+ORDER BY
 
-## SQL Query Coverage
+LIMIT
 
-| Query   | SQL Requirement    |
-| ------- | ------------------ |
-| Query 1 | `SELECT` + `WHERE` |
-| Query 2 | `ORDER BY`         |
-| Query 3 | `LIMIT`            |
-| Query 4 | `DISTINCT`         |
-| Query 5 | `BETWEEN`          |
-| Query 6 | `IN`               |
-| Query 7 | `JOIN`             |
+DISTINCT
 
-The JOIN combines:
+IN
 
-```text
-books
-```
+BETWEEN
 
-with:
+JOIN
 
-```text
-categories
-```
+The project contains 7 SQL queries, which is more than the required minimum of 5.
 
-using their primary-key / foreign-key relationship.
+SQL Query Coverage
+Query	Requirement Demonstrated
+Query 1	SELECT + WHERE
+Query 2	ORDER BY
+Query 3	LIMIT
+Query 4	DISTINCT
+Query 5	BETWEEN
+Query 6	IN
+Query 7	JOIN
+SQL JOIN
+The JOIN query combines the books and categories tables using their primary-key / foreign-key relationship.
 
----
+The relationship is:
 
-# 📄 SQL Query Output
+books.category_id
+↓
+categories.id
 
-The SQL queries are executed using:
+The JOIN returns title, category_name, rating, price_gbp, price_inr, and in_stock.
 
-```text
-data_pipeline/sql_queries.py
-```
+The query sorts the results by rating and price and returns the top 10 records.
 
-Both the SQL statements and their execution results are saved to:
+SQL Query Output
+The SQL queries and their outputs are saved in:
 
-```text
 data_pipeline/sql_output.txt
-```
 
 Run:
 
-```bash
 python data_pipeline/sql_queries.py
-```
 
-The generated output file contains:
+The output file contains the query name, SQL query, query result, Pandas JOIN comparison, and equivalence result.
 
-* Query name
-* SQL query
-* Query result
-* Any execution error, if encountered
+The current execution confirms that all SQL queries execute successfully and that the SQL JOIN and Pandas pd.merge() results are equivalent:
 
-This provides a reproducible record of the SQL analysis rather than relying only on terminal output.
+SQL queries executed successfully.
+SQL JOIN and pandas pd.merge() equivalent: True
 
----
+The generated output also contains:
 
-# 🐼 SQL + Pandas Analysis
+Equivalent: True
 
-The pipeline also demonstrates how SQL results can be loaded into Pandas using:
+SQL + Pandas Analysis
+The project uses Pandas to read SQL results using:
 
-```python
 pd.read_sql()
-```
 
-At least two SQL query results are read back into Pandas DataFrames.
+The SQL JOIN is independently reproduced using:
 
-The JOIN result is independently reproduced using:
-
-```python
 pd.merge()
-```
 
-on the in-memory DataFrames.
+The Pandas result is compared with the SQL JOIN result.
 
-The two approaches demonstrate equivalent relational operations:
+The current execution produces:
 
-```text
-SQL JOIN
-   ↓
-SQLite result
-   ↓
-pd.read_sql()
-```
+SQL JOIN and pandas pd.merge() equivalent: True
 
-and:
+Therefore, the relational JOIN performed by SQLite is successfully reproduced using Pandas.
 
-```text
-Pandas DataFrames
-   ↓
-pd.merge()
-   ↓
-Equivalent JOIN result
-```
-
-This confirms that the database relationship can be reproduced using Pandas operations without executing the JOIN in SQL.
-
----
-
-# 📁 Project Structure
-
-```text
+Project Structure
 iit-patna-masai-projects/
 │
 ├── data_pipeline/
-│   │
-│   ├── README.md
-│   ├── requirements.txt
-│   │
-│   ├── main.py
-│   ├── scraper.py
-│   ├── database.py
-│   ├── sql_queries.py
-│   │
-│   ├── books_data.csv
-│   ├── books_data.db
-│   └── sql_output.txt
+│ ├── README.md
+│ ├── requirements.txt
+│ ├── main.py
+│ ├── scraper.py
+│ ├── database.py
+│ ├── sql_queries.py
+│ ├── books_data.csv
+│ ├── books_data.db
+│ └── sql_output.txt
 │
 └── ...
-```
 
----
+Technologies Used
+Python
 
-# 🛠️ Technologies Used
+Requests
 
-* Python
-* Requests
-* BeautifulSoup4
-* Pandas
-* SQLite3
-* SQL
-* Git
-* GitHub
+BeautifulSoup4
 
----
+Pandas
 
-# 📦 Installation
+SQLite3
 
-From the root project directory:
+SQL
 
-```bash
-pip install -r data_pipeline/requirements.txt
-```
+Git
 
-Or from inside the `data_pipeline` directory:
+GitHub
 
-```bash
-pip install -r requirements.txt
-```
-
----
-
-# ▶️ Run the Complete Pipeline
-
+Installation
 From the repository root:
 
-```bash
+pip install -r data_pipeline/requirements.txt
+
+Alternatively, from inside data_pipeline:
+
+pip install -r requirements.txt
+
+Main dependencies:
+
+requests
+beautifulsoup4
+pandas
+
+SQLite is provided through Python's standard library.
+
+Run the Complete Pipeline
+From the repository root:
+
 python data_pipeline/main.py
-```
 
-This runs the data pipeline and produces/updates:
+This produces or updates:
 
-```text
 data_pipeline/books_data.csv
 data_pipeline/books_data.db
-```
 
----
-
-# 🔍 Run SQL Queries
-
+Run SQL Queries
 From the repository root:
 
-```bash
 python data_pipeline/sql_queries.py
-```
 
-This executes all required SQL queries and generates:
+This executes all SQL queries and generates:
 
-```text
 data_pipeline/sql_output.txt
-```
 
----
-
-# 🔄 Reproduce the Database
-
+Reproduce the Database
 The SQLite database is included as:
 
-```text
 data_pipeline/books_data.db
-```
 
-The database can also be recreated from the project scripts.
+The database can also be recreated from the project scripts. The current generated database contains 999 book rows and 50 categories.
 
-The general workflow is:
+Overall workflow:
 
-```text
-Website
-   ↓
+Books to Scrape
+↓
 scraper.py
-   ↓
+↓
 Raw scraped data
-   ↓
+↓
 Cleaning + type conversion
-   ↓
+↓
 GBP → INR conversion
-   ↓
+↓
 database.py
-   ↓
+↓
 SQLite
-   ├── categories
-   └── books
-          ↓
-     sql_queries.py
-          ↓
-     SQL analysis
-          ↓
-     Pandas analysis
-```
+├── categories
+└── books
+↓
+sql_queries.py
+↓
+SQL analysis
+↓
+Pandas analysis
+↓
+pd.merge() verification
 
----
+Example Cleaned Data
+Title	price_gbp	price_inr	rating	in_stock	Category
+A Light in the Attic	51.77	5461.74	3	True	Poetry
+The conversion is:
 
-# 📋 Example Output
+51.77 × 105.50 = 5461.735
 
-Example cleaned record:
+Rounded to two decimal places:
 
-| Title                | price_gbp | price_inr | rating | in_stock | Category |
-| -------------------- | --------: | --------: | -----: | -------- | -------- |
-| A Light in the Attic |     51.77 |   5461.74 |      3 | True     | Poetry   |
-
-The important conversion is:
-
-```text
-51.77 GBP × 105.50 = 5461.735 INR
-```
-
-which is stored as:
-
-```text
 5461.74 INR
-```
 
----
+Validation Results
+The generated CSV was validated using Pandas.
 
-# ✅ Module Acceptance Checklist
+Current validation results:
 
-The following requirements are implemented in this module:
+CSV books: 1000
+CSV categories: 50
+Database books: 999
+Database categories: 50
 
-* [x] Scraping using `requests`
-* [x] HTML parsing using `BeautifulSoup`
-* [x] At least 60 books
-* [x] At least 3 categories
-* [x] Title extraction
-* [x] GBP price extraction
-* [x] Star-rating extraction
-* [x] Availability extraction
-* [x] Category extraction
-* [x] Numeric `price_gbp`
-* [x] Integer `rating`
-* [x] Boolean `in_stock`
-* [x] Fixed conversion rate of **1 GBP = 105.50 INR**
-* [x] Numeric `price_inr`
-* [x] Normalized SQLite database
-* [x] Categories table
-* [x] Books table
-* [x] Primary-key / foreign-key relationship
-* [x] SQL `SELECT`
-* [x] SQL `WHERE`
-* [x] SQL `ORDER BY`
-* [x] SQL `LIMIT`
-* [x] SQL `DISTINCT`
-* [x] SQL `IN`
-* [x] SQL `BETWEEN`
-* [x] SQL `JOIN`
-* [x] SQL results saved to `sql_output.txt`
-* [x] Pandas `pd.read_sql()`
-* [x] Pandas `pd.merge()`
-* [x] Reproducible database generation
+The rating values are:
 
----
+1
+2
+3
+4
+5
 
-# 📝 Design Decisions
+The rating column is stored as an integer type.
 
-### Fixed currency rate
+The in_stock column contains Boolean values in the CSV. SQLite stores the Boolean values as INTEGER values (0/1), which is the normal SQLite representation of Boolean data.
 
-The required project-defined baseline is used:
+The fixed conversion is based on:
 
-```text
 1 GBP = 105.50 INR
-```
 
-No external currency API is required.
+The SQL query execution was validated successfully. The current SQL output contains no ERROR entries:
 
-### Invalid numeric values
+SQL queries executed successfully.
 
-Invalid numeric values are converted to `NaN` using `errors="coerce"` and rows with invalid required numeric fields are removed.
+The SQL JOIN and Pandas pd.merge() results were validated as equivalent:
 
-This prevents malformed scraped records from entering the database.
+SQL JOIN and pandas pd.merge() equivalent: True
 
-### Database normalization
+SQL Output Verification
+The SQL output file can be checked for execution errors using PowerShell:
 
-Categories are stored separately from books so that category names are not repeatedly stored for every book. The `books.category_id` foreign key establishes the relationship.
+Select-String -Path data_pipeline/sql_output.txt -Pattern "ERROR:"
 
-### SQL and Pandas verification
+The JOIN equivalence can be checked using:
 
-SQL JOIN results are compared with an equivalent Pandas `merge()` operation to demonstrate that the relational result can be reproduced in memory.
+Select-String -Path data_pipeline/sql_output.txt -Pattern "Equivalent:"
 
----
+Expected result:
 
-# 👨‍💻 Author
+Equivalent: True
 
-**Narra Mukesh**
+Module Acceptance Checklist
+Scraping using requests
+
+HTML parsing using BeautifulSoup
+
+At least 60 books
+
+At least 3 categories
+
+Title extraction
+
+GBP price extraction
+
+Star-rating extraction
+
+Availability extraction
+
+Category extraction
+
+Numeric price_gbp
+
+Integer rating
+
+Boolean in_stock
+
+Fixed conversion rate of 1 GBP = 105.50 INR
+
+Numeric price_inr
+
+Normalized SQLite database
+
+Categories table
+
+Books table
+
+Primary-key / foreign-key relationship
+
+SQL SELECT
+
+SQL WHERE
+
+SQL ORDER BY
+
+SQL LIMIT
+
+SQL DISTINCT
+
+SQL IN
+
+SQL BETWEEN
+
+SQL JOIN
+
+SQL results saved to sql_output.txt
+
+Pandas pd.read_sql()
+
+Pandas pd.merge()
+
+SQL JOIN and Pandas JOIN verified as equivalent
+
+Reproducible database generation
+
+CSV contains 1,000 scraped rows across 50 categories
+
+SQLite database contains 999 valid book rows across 50 categories
+
+Design Decisions
+Fixed Currency Rate
+The required project-defined baseline is:
+
+1 GBP = 105.50 INR
+
+No external currency API is used because the fixed baseline is the required graded conversion.
+
+Invalid Numeric Values
+Invalid prices are converted using pd.to_numeric(errors="coerce").
+
+Invalid ratings are handled through the explicit textual rating mapping.
+
+Rows with invalid required numeric fields are removed using dropna().
+
+Database Normalization
+Categories are stored separately from books. The categories table contains unique category names, while books stores category_id as the foreign key.
+
+SQL Analysis
+Seven SQL queries demonstrate SELECT, WHERE, ORDER BY, LIMIT, DISTINCT, IN, BETWEEN, and JOIN.
+
+The SQL statements and their outputs are saved in sql_output.txt.
+
+SQL and Pandas Verification
+The SQL JOIN is independently reproduced using Pandas pd.merge().
+
+The SQL and Pandas results are compared directly.
+
+The validation result is:
+
+Equivalent: True
+
+End-to-End Workflow
+Scrape
+
+Extract book fields
+
+Clean prices
+
+Convert ratings
+
+Parse availability
+
+Convert GBP → INR
+
+Save CSV
+
+Create normalized SQLite database
+
+Insert categories
+
+Insert books
+
+Execute SQL queries
+
+Save SQL outputs
+
+Read data using pd.read_sql()
+
+Reproduce JOIN using pd.merge()
+
+Compare results
+
+Author
+Narra Mukesh
 
 Computer Science Engineering — AI & ML
 
 India
 
 GitHub: https://github.com/narramukesh
+

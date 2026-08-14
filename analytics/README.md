@@ -1,361 +1,499 @@
-# 🚢 Titanic Analytics Pipeline
+🚢 Titanic Analytics Pipeline
+Project Overview
+This module implements an end-to-end analytics and machine learning workflow using the Titanic dataset.
 
-## 📌 Project Overview
+The workflow covers:
 
-This project implements a complete **Analytics Pipeline** on the Titanic dataset using Python. The workflow starts with **Exploratory Data Analysis (EDA)** to understand and clean the data, followed by **Machine Learning** to predict passenger survival. It also includes handling missing values, outlier detection, feature analysis, model evaluation, hyperparameter tuning, class imbalance handling, regression analysis, and saving the final trained pipeline.
+Data loading → Data inspection → Data cleaning → Exploratory Data Analysis → Visualization → Preprocessing → Classification → Model evaluation → Class imbalance handling → Hyperparameter tuning → Regression → Model saving
 
----
+The module is implemented using Python and Jupyter notebooks.
 
-## 🎯 Objectives
+Objectives
+Load and inspect the Titanic dataset.
 
-- Load and inspect the Titanic dataset.
-- Save the dataset as an offline CSV.
-- Analyze dataset structure and missing values.
-- Perform data cleaning and preprocessing.
-- Detect outliers using the IQR method.
-- Explore relationships between variables.
-- Create meaningful visualizations.
-- Standardize numerical features for EDA.
-- Build multiple machine learning models.
-- Compare model performance.
-- Handle class imbalance using SMOTE.
-- Tune model hyperparameters.
-- Build a regression model.
-- Save and reload the best machine learning pipeline.
+Save the dataset as an offline CSV.
 
----
+Analyze dataset structure and missing values.
 
-## 🛠️ Tech Stack
+Clean and preprocess the data.
 
-- Python 3.13.7
-- Jupyter Notebook
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Imbalanced-learn (SMOTE)
-- Joblib
+Detect outliers using the IQR method.
 
----
+Perform statistical analysis.
 
-## 📂 Project Structure
+Analyze relationships between variables.
 
-```text
+Create visualizations.
+
+Standardize numerical features.
+
+Build classification models.
+
+Compare model performance.
+
+Handle class imbalance using SMOTE.
+
+Tune Random Forest hyperparameters.
+
+Build a regression model for Fare prediction.
+
+Evaluate classification and regression models.
+
+Save and reload the final trained machine learning pipeline.
+
+Tech Stack
+Python 3.13.7
+
+Jupyter Notebook
+
+Pandas
+
+NumPy
+
+Matplotlib
+
+Seaborn
+
+Scikit-learn
+
+Imbalanced-learn
+
+Joblib
+
+Project Structure
 iit_patna_masai_projects/
 │
 ├── analytics/
-│   ├── data/
-│   │   ├── titanic.csv
-│   │   └── titanic_cleaned.csv
-│   │
-│   ├── notebooks/
-│   │   ├── 01_eda.ipynb
-│   │   └── 02_modeling.ipynb
-│   │
-│   ├── images/
-|   |     |── decision_tree.png
-│   │     └── logistic_regression.png
-│   │
-│   ├── models/
-│   │   └── best_random_forest_pipeline.joblib
-│   │
-│   └── README.md
+│ ├── data/
+│ │ ├── titanic.csv
+│ │ └── titanic_cleaned.csv
+│ │
+│ ├── notebooks/
+│ │ ├── 01_eda.ipynb
+│ │ └── 02_modeling.ipynb
+│ │
+│ ├── images/
+│ │ ├── decision_tree.png
+│ │ └── logistic_regression.png
+│ │
+│ ├── models/
+│ │ └── best_random_forest_pipeline.joblib
+│ │
+│ └── README.md
 │
 ├── data_pipeline/
-│
+├── support_assistant/
 ├── requirements.txt
 ├── README.md
 └── .gitignore
-```
 
----
+Dataset
+Dataset: Titanic Dataset
 
-# 📊 Dataset
+Source: Seaborn built-in Titanic dataset.
 
-**Dataset:** Titanic Dataset
+The dataset contains passenger information and a target variable indicating whether each passenger survived.
 
-**Source:** Seaborn Built-in Dataset
+Main Features
+survived
 
-The dataset contains passenger information collected from the Titanic disaster.
+pclass
 
-### Features
+sex
 
-- Survived
-- Passenger Class (Pclass)
-- Sex
-- Age
-- SibSp
-- Parch
-- Fare
-- Embarked
-- Deck
-- Adult Male
-- Alone
+age
 
----
+sibsp
 
-# 📈 Part A – Exploratory Data Analysis (EDA)
+parch
 
-## Dataset Profiling
+fare
 
-Performed dataset inspection using:
+embarked
 
-- `head()`
-- `tail()`
-- `info()`
-- `describe()`
-- `shape`
-- `columns`
+deck
 
----
+adult_male
 
-## Missing Value Analysis
+alone
 
-Calculated missing value percentages and handled missing data.
+The classification target is:
 
-| Column | Technique Used |
-|----------|----------------|
-| Age | Median Imputation |
-| Embarked | Mode Imputation |
-| Deck | Dropped due to high missing percentage |
+survived
 
----
+where:
 
-## Outlier Detection
+0 = Did not survive
 
-Applied the IQR method to detect outliers in:
+1 = Survived
 
-- Age
-- Fare
+Part A - Exploratory Data Analysis
+The EDA implementation is available in:
 
----
+analytics/notebooks/01_eda.ipynb
 
-## Statistical Analysis
+Dataset Profiling
+The dataset is inspected using:
 
-Calculated:
+head()
 
-- Mean
-- Median
-- Mode
+tail()
 
-Determined the distribution of Fare using these statistical measures.
+info()
 
----
+describe()
 
-## Bivariate Analysis
+shape
 
-Computed survival rates based on:
+columns
 
-- Sex
-- Passenger Class
-- Sex + Passenger Class
+This provides information about the dataset structure, data types, statistical values, and missing data.
 
----
+Missing Value Analysis
+Missing values are analyzed and handled as follows:
 
-## Correlation Analysis
+Column	Technique
+Age	Median imputation
+Embarked	Mode imputation
+Deck	Removed because of high missing percentage
+This approach preserves useful observations while removing a column with excessive missing information.
 
-Generated a heatmap using:
+Outlier Detection
+The IQR method is used to identify potential outliers in:
 
-- survived
-- pclass
-- age
-- sibsp
-- parch
-- fare
+Age
 
-Interpreted the strongest feature relationships.
+Fare
 
----
+The analysis is documented in the EDA notebook.
 
-## Data Visualization
+Statistical Analysis
+The project calculates:
 
-Created multiple visualizations including:
+Mean
 
-- Histogram
-- Box Plot
-- Count Plot
-- Scatter Plot
-- Pair Plot
-- Heatmap
+Median
 
-Each visualization is accompanied by written interpretations.
+Mode
 
----
+These statistics are used to understand the distribution of numerical variables, particularly Fare.
 
-## Standardization
+Bivariate Analysis
+Survival rates are analyzed based on:
 
-Standardized:
+Sex
 
-- Age
-- Fare
+Passenger class
 
-Verified that the transformed values have approximately:
+Sex and passenger class
 
-- Mean = 0
-- Standard Deviation = 1
+These comparisons help identify relationships between passenger characteristics and survival.
 
----
+Correlation Analysis
+A correlation matrix and heatmap are generated using:
 
-# 🤖 Part B – Machine Learning
+survived
 
-## Data Preprocessing
+pclass
 
-Implemented preprocessing using:
+age
 
-- SimpleImputer
-- OneHotEncoder
-- StandardScaler
-- ColumnTransformer
+sibsp
 
----
+parch
 
-## Train-Test Split
+fare
 
-Performed a stratified train-test split to preserve class distribution.
+The relationships between numerical variables are interpreted in the notebook.
 
----
+Data Visualization
+The EDA includes:
 
-## Classification Models
+Histogram
 
-Built and evaluated:
+Box plot
 
-- Logistic Regression
-- Decision Tree Classifier
-- Random Forest Classifier
+Count plot
 
----
+Scatter plot
 
-## Model Evaluation
+Pair plot
 
-Evaluated all models using:
+Heatmap
 
-- Confusion Matrix
-- Accuracy
-- Precision
-- Recall
-- F1 Score
-- ROC Curve
-- AUC Score
+Each visualization is accompanied by an interpretation in the notebook.
 
-Compared all models in a single evaluation table.
+Standardization
+Numerical features including Age and Fare are standardized.
 
----
+The transformed values are checked to verify approximately:
 
-## Class Imbalance Handling
+Mean = 0
 
-Compared:
+Standard Deviation = 1
 
-- Baseline Random Forest
-- Random Forest with `class_weight="balanced"`
-- Random Forest using SMOTE
+Part B - Machine Learning
+The machine learning implementation is available in:
 
----
+analytics/notebooks/02_modeling.ipynb
 
-## Hyperparameter Tuning
+Data Preprocessing
+The preprocessing workflow uses:
 
-Optimized the Random Forest model using GridSearchCV.
+SimpleImputer
 
-Tuned parameters:
+OneHotEncoder
 
-- n_estimators
-- max_depth
-- max_features
+StandardScaler
 
-Reported the best parameter combination and OOB score.
+ColumnTransformer
 
----
+This ensures numerical and categorical features are appropriately processed before model training.
 
-## Regression Analysis
+Train-Test Split
+A stratified train-test split is used for classification so that the class distribution is preserved between the training and testing datasets.
 
-Predicted Fare using Linear Regression.
+Classification Models
+The following models are implemented:
 
-Evaluation metrics:
+Logistic Regression
 
-- MAE
-- RMSE
-- R² Score
-- Adjusted R²
+Decision Tree Classifier
 
-Generated a residual plot for analysis.
+Random Forest Classifier
 
----
+Model Evaluation
+The classification models are evaluated using:
 
-## Pipeline Saving
+Confusion Matrix
 
-Saved the complete preprocessing and machine learning pipeline using Joblib.
+Accuracy
 
-Verified the saved pipeline by loading it and predicting on raw data.
+Precision
 
----
+Recall
 
-# 📋 Key Insights
+F1 Score
 
-- Female passengers had a significantly higher survival rate than male passengers.
-- First-class passengers were more likely to survive.
-- Fare showed a positive relationship with survival.
-- Age contained missing values and was imputed using the median.
-- Deck contained a high percentage of missing values and was removed.
-- Random Forest produced the best overall classification performance.
-- SMOTE improved recall by balancing the training dataset.
-- Hyperparameter tuning improved model performance.
+ROC Curve
 
----
+AUC Score
 
-# ▶️ How to Run
+The model results are compared using an evaluation table.
 
-### Clone the Repository
+Class Imbalance Handling
+The project compares:
 
-```bash
+Baseline Random Forest
+
+Random Forest with class_weight="balanced"
+
+Random Forest using SMOTE
+
+SMOTE is applied to the training data to address class imbalance.
+
+The approaches are compared using classification metrics, especially recall and F1 score.
+
+Hyperparameter Tuning
+Random Forest hyperparameters are optimized using GridSearchCV.
+
+The following parameters are tuned:
+
+n_estimators
+
+max_depth
+
+max_features
+
+The best parameter combination and model performance are reported in the modeling notebook.
+
+OOB Evaluation
+Out-of-Bag evaluation is used where applicable with the Random Forest model.
+
+The OOB score provides an additional estimate of model performance using observations not selected in an individual bootstrap sample.
+
+Regression Analysis
+A Linear Regression model is used to predict Fare.
+
+The regression model is evaluated using:
+
+MAE
+
+RMSE
+
+R²
+
+Adjusted R²
+
+A residual plot is generated to analyze prediction errors.
+
+Model Saving
+The final machine learning pipeline is saved using Joblib at:
+
+analytics/models/best_random_forest_pipeline.joblib
+
+The saved pipeline is reloaded and tested to verify that it can make predictions after being saved.
+
+Key Insights
+The analysis identifies the following major patterns:
+
+Female passengers had a significantly higher survival rate than male passengers.
+
+First-class passengers had a higher survival rate than lower passenger classes.
+
+Fare showed a positive relationship with survival.
+
+Age contained missing values and was handled using median imputation.
+
+Embarked missing values were handled using mode imputation.
+
+Deck had a high percentage of missing values and was removed.
+
+Random Forest provided strong overall classification performance.
+
+Class imbalance handling was evaluated using SMOTE and class weighting.
+
+Random Forest hyperparameters were optimized using GridSearchCV.
+
+Regression analysis was performed to predict Fare.
+
+Important Output Files
+The Analytics module contains:
+
+analytics/data/titanic.csv
+
+analytics/data/titanic_cleaned.csv
+
+analytics/notebooks/01_eda.ipynb
+
+analytics/notebooks/02_modeling.ipynb
+
+analytics/images/decision_tree.png
+
+analytics/images/logistic_regression.png
+
+analytics/models/best_random_forest_pipeline.joblib
+
+How to Run
+Clone the Repository
 git clone https://github.com/narramukesh/iit-patna-masai-projects.git
-```
 
-### Navigate to the Project
+Navigate to the Project
+cd iit-patna-masai-projects
 
-```bash
-cd iit_patna_masai_projects
-```
+Create a Virtual Environment
+Windows PowerShell:
 
-### Install Dependencies
+python -m venv .venv
 
-```bash
+Activate it:
+
+.venv\Scripts\Activate.ps1
+
+Install Dependencies
 pip install -r requirements.txt
-```
 
-### Launch Jupyter Notebook
-
-```bash
+Launch Jupyter Notebook
 jupyter notebook
-```
 
-Run notebooks in order:
+Run the notebooks in this order:
 
-1. `analytics/notebooks/01_eda.ipynb`
-2. `analytics/notebooks/02_modeling.ipynb`
+analytics/notebooks/01_eda.ipynb
 
----
+analytics/notebooks/02_modeling.ipynb
 
-# 📚 Learning Outcomes
+Recommended Execution Flow
+01_eda.ipynb
+↓
+Data inspection and cleaning
+↓
+titanic_cleaned.csv
+↓
+02_modeling.ipynb
+↓
+Preprocessing
+↓
+Classification models
+↓
+Model evaluation
+↓
+Class imbalance handling
+↓
+Hyperparameter tuning
+↓
+Regression analysis
+↓
+best_random_forest_pipeline.joblib
 
-Through this project, I learned:
+Reproducibility
+The complete analytics workflow is contained in the two notebooks.
 
-- Data Cleaning
-- Missing Value Handling
-- Exploratory Data Analysis (EDA)
-- Data Visualization
-- Correlation Analysis
-- Feature Engineering
-- Machine Learning Pipelines
-- Model Evaluation
-- Class Imbalance Handling (SMOTE)
-- Hyperparameter Tuning
-- Regression Analysis
-- Pipeline Deployment using Joblib
+Running 01_eda.ipynb performs the exploratory analysis and cleaning workflow.
 
----
+Running 02_modeling.ipynb performs preprocessing, model training, evaluation, class imbalance handling, hyperparameter tuning, regression analysis, and model saving.
 
-## 👨‍💻 Author
+The cleaned dataset and trained model are stored in the analytics directory for reference and reproducibility.
 
-**Narra Mukesh**
+Learning Outcomes
+This project provided practical experience in:
+
+Data loading
+
+Data inspection
+
+Data cleaning
+
+Missing-value handling
+
+Outlier detection
+
+Exploratory Data Analysis
+
+Statistical analysis
+
+Data visualization
+
+Correlation analysis
+
+Feature preprocessing
+
+Standardization
+
+Machine learning pipelines
+
+Classification
+
+Model evaluation
+
+Class imbalance handling
+
+SMOTE
+
+Random Forest
+
+GridSearchCV
+
+Regression
+
+Residual analysis
+
+Model persistence using Joblib
+
+Related Project Modules
+This Analytics module is part of the larger IIT Patna × Masai project repository.
+
+The repository also contains:
+
+Data Pipeline
+
+Support Assistant
+
+Each module demonstrates a different practical data, machine learning, and software engineering workflow.
+
+Author
+Narra Mukesh
+
+Artificial Intelligence and Machine Learning
 
 GitHub: https://github.com/narramukesh
+

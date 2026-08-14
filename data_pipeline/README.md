@@ -1,6 +1,3 @@
-md
-
-
 📚 Zepto Data Pipeline — Books Catalog Benchmark
 A complete end-to-end data engineering pipeline that scrapes catalog-style product data from Books to Scrape, cleans and transforms the data, converts prices using the project's required fixed GBP-to-INR rate, loads the data into a normalized SQLite database, and performs SQL and Pandas analysis.
 
